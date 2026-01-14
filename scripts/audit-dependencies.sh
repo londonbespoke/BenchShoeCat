@@ -127,13 +127,17 @@ if [ "$PROJECT_TYPE" = "nodejs" ]; then
 
     # Dependency tree depth
     print_section "Dependency Statistics"
-    TOTAL_DEPS=$(find node_modules -maxdepth 1 -type d | wc -l)
-    echo "Total installed packages: $TOTAL_DEPS"
+    if [ -d "node_modules" ]; then
+        TOTAL_DEPS=$(find node_modules -maxdepth 1 -type d | wc -l)
+        echo "Total installed packages: $TOTAL_DEPS"
 
-    if [ "$PKG_MGR" = "npm" ]; then
-        DIRECT_DEPS=$(node -pe "Object.keys(require('./package.json').dependencies || {}).length + Object.keys(require('./package.json').devDependencies || {}).length")
-        echo "Direct dependencies: $DIRECT_DEPS"
-        echo "Transitive dependencies: $((TOTAL_DEPS - DIRECT_DEPS))"
+        if [ "$PKG_MGR" = "npm" ]; then
+            DIRECT_DEPS=$(node -pe "Object.keys(require('./package.json').dependencies || {}).length + Object.keys(require('./package.json').devDependencies || {}).length" 2>/dev/null || echo "0")
+            echo "Direct dependencies: $DIRECT_DEPS"
+            echo "Transitive dependencies: $((TOTAL_DEPS - DIRECT_DEPS))"
+        fi
+    else
+        print_warning "node_modules not found. Run 'npm install' first to see dependency statistics."
     fi
 
 # Python Audit

@@ -16,7 +16,7 @@ jobs:
     outputs:
       project-type: ${{ steps.detect.outputs.type }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Detect project type
         id: detect
@@ -41,14 +41,16 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'nodejs'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.npm-audit.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install dependencies
@@ -57,8 +59,12 @@ jobs:
       - name: Run npm audit
         id: npm-audit
         run: |
-          npm audit --json > npm-audit-report.json || true
-          npm audit --audit-level=moderate
+          npm audit --json > npm-audit-report.json 2>&1 || true
+          if npm audit --audit-level=moderate 2>&1; then
+            echo "has-vulnerabilities=false" >> $GITHUB_OUTPUT
+          else
+            echo "has-vulnerabilities=true" >> $GITHUB_OUTPUT
+          fi
         continue-on-error: true
 
       - name: Check for outdated packages
@@ -70,7 +76,7 @@ jobs:
           npx depcheck
 
       - name: Upload audit reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nodejs-audit-reports
@@ -82,14 +88,16 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'python'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.safety-check.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: 'pip'
 
       - name: Install dependencies
@@ -102,9 +110,14 @@ jobs:
           pip install safety pip-audit
 
       - name: Run safety check
+        id: safety-check
         run: |
-          safety check --json > safety-report.json || true
-          safety check
+          safety check --json > safety-report.json 2>&1 || true
+          if safety check 2>&1; then
+            echo "has-vulnerabilities=false" >> $GITHUB_OUTPUT
+          else
+            echo "has-vulnerabilities=true" >> $GITHUB_OUTPUT
+          fi
         continue-on-error: true
 
       - name: Run pip-audit
@@ -117,7 +130,7 @@ jobs:
         run: pip list --outdated
 
       - name: Upload audit reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: python-audit-reports
@@ -129,9 +142,11 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'ruby'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.bundler-audit.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
@@ -146,7 +161,13 @@ jobs:
         run: bundle-audit update
 
       - name: Run bundler-audit
-        run: bundle-audit check
+        id: bundler-audit
+        run: |
+          if bundle-audit check 2>&1; then
+            echo "has-vulnerabilities=false" >> $GITHUB_OUTPUT
+          else
+            echo "has-vulnerabilities=true" >> $GITHUB_OUTPUT
+          fi
         continue-on-error: true
 
       - name: Check for outdated gems
@@ -156,21 +177,29 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'go'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.govulncheck.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
+          go-version: '1.22'
           cache: true
 
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@latest
 
       - name: Run govulncheck
-        run: govulncheck ./...
+        id: govulncheck
+        run: |
+          if govulncheck ./... 2>&1; then
+            echo "has-vulnerabilities=false" >> $GITHUB_OUTPUT
+          else
+            echo "has-vulnerabilities=true" >> $GITHUB_OUTPUT
+          fi
         continue-on-error: true
 
       - name: Check for outdated packages
@@ -185,23 +214,27 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'rust'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.cargo-audit.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          override: true
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Install cargo-audit
         run: cargo install cargo-audit
 
       - name: Run cargo audit
+        id: cargo-audit
         run: |
-          cargo audit --json > cargo-audit-report.json || true
-          cargo audit
+          cargo audit --json > cargo-audit-report.json 2>&1 || true
+          if cargo audit 2>&1; then
+            echo "has-vulnerabilities=false" >> $GITHUB_OUTPUT
+          else
+            echo "has-vulnerabilities=true" >> $GITHUB_OUTPUT
+          fi
         continue-on-error: true
 
       - name: Install cargo-outdated
@@ -211,7 +244,7 @@ jobs:
         run: cargo outdated
 
       - name: Upload audit reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: rust-audit-reports
@@ -221,14 +254,16 @@ jobs:
     needs: detect-project
     if: needs.detect-project.outputs.project-type == 'php'
     runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.security-check.outputs.has-vulnerabilities }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           tools: composer
 
       - name: Install dependencies
@@ -238,16 +273,32 @@ jobs:
         run: composer outdated
 
       - name: Run security checker
+        id: security-check
         uses: symfonycorp/security-checker-action@v5
+        continue-on-error: true
+
+      - name: Set vulnerability output
+        run: |
+          echo "has-vulnerabilities=${{ steps.security-check.outcome == 'failure' }}" >> $GITHUB_OUTPUT
 
   create-issue:
     needs: [detect-project, audit-nodejs, audit-python, audit-ruby, audit-go, audit-rust, audit-php]
-    if: failure() && github.event_name == 'schedule'
+    # Run if it's a scheduled run AND any audit job detected vulnerabilities
+    # Using always() to ensure this runs even when audit jobs are skipped (mutually exclusive)
+    if: |
+      always() &&
+      github.event_name == 'schedule' &&
+      (needs.audit-nodejs.outputs.has-vulnerabilities == 'true' ||
+       needs.audit-python.outputs.has-vulnerabilities == 'true' ||
+       needs.audit-ruby.outputs.has-vulnerabilities == 'true' ||
+       needs.audit-go.outputs.has-vulnerabilities == 'true' ||
+       needs.audit-rust.outputs.has-vulnerabilities == 'true' ||
+       needs.audit-php.outputs.has-vulnerabilities == 'true')
     runs-on: ubuntu-latest
 
     steps:
       - name: Create issue for vulnerabilities
-        uses: actions/github-script@v6
+        uses: actions/github-script@v7
         with:
           script: |
             const title = `🚨 Security vulnerabilities or outdated dependencies detected`;
