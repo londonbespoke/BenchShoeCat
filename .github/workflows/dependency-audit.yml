@@ -247,7 +247,7 @@ jobs:
 
     steps:
       - name: Create issue for vulnerabilities
-        uses: actions/github-script@v6
+        uses: actions/github-script@v8
         with:
           script: |
             const title = `🚨 Security vulnerabilities or outdated dependencies detected`;
