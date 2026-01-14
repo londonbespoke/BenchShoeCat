@@ -1,0 +1,178 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:base",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":separateMajorReleases",
+    "group:allNonMajor"
+  ],
+  "timezone": "UTC",
+  "schedule": [
+    "before 5am on monday"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "assignees": [
+    "londonbespoke"
+  ],
+  "reviewers": [
+    "londonbespoke"
+  ],
+  "prConcurrentLimit": 10,
+  "branchConcurrentLimit": 5,
+  "prCreation": "not-pending",
+  "commitMessagePrefix": "chore(deps):",
+  "commitMessageAction": "update",
+  "commitMessageTopic": "{{depName}}",
+  "commitMessageExtra": "to {{#if isPinDigest}}{{{newDigestShort}}}{{else}}{{#if isMajor}}{{prettyNewMajor}}{{else}}{{#if isSingleVersion}}{{prettyNewVersion}}{{else}}{{#if newValue}}{{{newValue}}}{{else}}{{{newDigestShort}}}{{/if}}{{/if}}{{/if}}{{/if}}",
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": [
+      "security",
+      "dependencies"
+    ],
+    "assignees": [
+      "@londonbespoke"
+    ],
+    "automerge": false,
+    "schedule": [
+      "at any time"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Auto-merge non-major updates",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Require manual review for major updates",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "major-update",
+        "dependencies"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "High priority for security updates",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "semanticCommitType": "fix",
+      "automerge": true
+    },
+    {
+      "description": "Group all non-major development dependencies",
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "all non-major dev dependencies",
+      "groupSlug": "all-minor-patch-dev",
+      "automerge": true
+    },
+    {
+      "description": "Pin GitHub Actions to exact commits",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Separate Docker major updates",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "docker",
+        "major-update"
+      ]
+    },
+    {
+      "description": "Auto-merge Python patch updates",
+      "matchManagers": [
+        "pip_requirements",
+        "pip_setup",
+        "pipenv",
+        "poetry"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Weekly schedule for less critical updates",
+      "matchPackagePatterns": [
+        "^eslint",
+        "^@types/"
+      ],
+      "schedule": [
+        "before 5am on monday"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Disable updates for specific packages",
+      "matchPackagePatterns": [
+        "^node$"
+      ],
+      "enabled": false
+    }
+  ],
+  "npm": {
+    "rangeStrategy": "bump"
+  },
+  "pip_requirements": {
+    "fileMatch": [
+      "^requirements.*\\.txt$",
+      "^requirements/.*\\.txt$"
+    ]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": [
+      "before 5am on monday"
+    ]
+  },
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "🔧 Dependency Dashboard",
+  "dependencyDashboardHeader": "This dashboard tracks all pending dependency updates. Click on a PR to view details or approve/merge.",
+  "dependencyDashboardFooter": "For questions about dependency updates, see [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)",
+  "prBodyTemplate": "{{{header}}}{{{table}}}{{{notes}}}{{{changelogs}}}{{{configDescription}}}{{{controls}}}{{{footer}}}",
+  "prBodyColumns": [
+    "Package",
+    "Change",
+    "Age",
+    "Adoption",
+    "Passing",
+    "Confidence"
+  ],
+  "prBodyNotes": [
+    "🔒 Security updates will be prioritized",
+    "🤖 Minor and patch updates may be auto-merged",
+    "📝 Review CHANGELOG for major updates"
+  ]
+}
