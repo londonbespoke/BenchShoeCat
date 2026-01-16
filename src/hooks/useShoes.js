@@ -6,11 +6,12 @@ export function useShoes() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filters, setFilters] = useState({
-    styles: [],
+    types: [],
+    lastShape: '',
+    soleTypes: [],
     materials: [],
     colors: [],
-    lastShape: '',
-    keywords: ''
+    styles: []
   })
 
   // Fetch all shoes with their images
@@ -54,35 +55,54 @@ export function useShoes() {
 
   // Get unique filter options from the data
   const filterOptions = useMemo(() => {
-    const styles = new Set()
+    const types = new Set()
+    const lastShapes = new Set()
+    const soleTypes = new Set()
     const materials = new Set()
     const colors = new Set()
-    const lastShapes = new Set()
+    const styles = new Set()
 
     shoes.forEach(shoe => {
-      shoe.style?.forEach(s => styles.add(s))
+      shoe.type?.forEach(t => types.add(t))
+      if (shoe.last_shape) lastShapes.add(shoe.last_shape)
+      shoe.sole_type?.forEach(st => soleTypes.add(st))
       shoe.materials?.forEach(m => materials.add(m))
       shoe.colors?.forEach(c => colors.add(c))
-      if (shoe.last_shape) lastShapes.add(shoe.last_shape)
+      shoe.style?.forEach(s => styles.add(s))
     })
 
     return {
-      styles: Array.from(styles).sort(),
+      types: Array.from(types).sort(),
+      lastShapes: Array.from(lastShapes).sort(),
+      soleTypes: Array.from(soleTypes).sort(),
       materials: Array.from(materials).sort(),
       colors: Array.from(colors).sort(),
-      lastShapes: Array.from(lastShapes).sort()
+      styles: Array.from(styles).sort()
     }
   }, [shoes])
 
   // Filter shoes based on current filters
   const filteredShoes = useMemo(() => {
     return shoes.filter(shoe => {
-      // Style filter
-      if (filters.styles.length > 0) {
-        const hasMatchingStyle = shoe.style?.some(s =>
-          filters.styles.includes(s)
+      // Type filter
+      if (filters.types.length > 0) {
+        const hasMatchingType = shoe.type?.some(t =>
+          filters.types.includes(t)
         )
-        if (!hasMatchingStyle) return false
+        if (!hasMatchingType) return false
+      }
+
+      // Last shape filter
+      if (filters.lastShape && shoe.last_shape !== filters.lastShape) {
+        return false
+      }
+
+      // Sole type filter
+      if (filters.soleTypes.length > 0) {
+        const hasMatchingSoleType = shoe.sole_type?.some(st =>
+          filters.soleTypes.includes(st)
+        )
+        if (!hasMatchingSoleType) return false
       }
 
       // Materials filter
@@ -101,28 +121,12 @@ export function useShoes() {
         if (!hasMatchingColor) return false
       }
 
-      // Last shape filter
-      if (filters.lastShape && shoe.last_shape !== filters.lastShape) {
-        return false
-      }
-
-      // Keywords search
-      if (filters.keywords) {
-        const searchTerm = filters.keywords.toLowerCase()
-        const inCaption = shoe.caption?.toLowerCase().includes(searchTerm)
-        const inKeywords = shoe.keywords?.some(k =>
-          k.toLowerCase().includes(searchTerm)
+      // Style filter
+      if (filters.styles.length > 0) {
+        const hasMatchingStyle = shoe.style?.some(s =>
+          filters.styles.includes(s)
         )
-        const inStyle = shoe.style?.some(s =>
-          s.toLowerCase().includes(searchTerm)
-        )
-        const inMaterials = shoe.materials?.some(m =>
-          m.toLowerCase().includes(searchTerm)
-        )
-
-        if (!inCaption && !inKeywords && !inStyle && !inMaterials) {
-          return false
-        }
+        if (!hasMatchingStyle) return false
       }
 
       return true
@@ -145,20 +149,22 @@ export function useShoes() {
 
   const clearFilters = () => {
     setFilters({
-      styles: [],
+      types: [],
+      lastShape: '',
+      soleTypes: [],
       materials: [],
       colors: [],
-      lastShape: '',
-      keywords: ''
+      styles: []
     })
   }
 
   const hasActiveFilters =
-    filters.styles.length > 0 ||
+    filters.types.length > 0 ||
+    filters.lastShape !== '' ||
+    filters.soleTypes.length > 0 ||
     filters.materials.length > 0 ||
     filters.colors.length > 0 ||
-    filters.lastShape !== '' ||
-    filters.keywords !== ''
+    filters.styles.length > 0
 
   return {
     shoes: filteredShoes,

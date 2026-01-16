@@ -2,6 +2,18 @@ import { X } from 'lucide-react'
 
 const changelog = [
   {
+    version: '1.1.0',
+    date: '2026-01-16',
+    changes: [
+      'Overhauled filter system with new filter order',
+      'Added Type filter (multi-select)',
+      'Added Sole Type filter (multi-select)',
+      'Removed Keywords search',
+      'Renamed Materials to Material, Colors to Colour',
+      'Filter order: Type, Last Shape, Sole Type, Material, Colour, Style'
+    ]
+  },
+  {
     version: '1.0.3',
     date: '2026-01-16',
     changes: [

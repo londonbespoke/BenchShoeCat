@@ -1,4 +1,4 @@
-import { Search, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
 
 function FilterSection({ title, children, defaultOpen = true }) {
@@ -104,20 +104,6 @@ export function FilterSidebar({
             </button>
           </div>
 
-          {/* Search */}
-          <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search keywords..."
-                value={filters.keywords}
-                onChange={e => onUpdateFilter('keywords', e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-              />
-            </div>
-          </div>
-
           {/* Clear filters */}
           {hasActiveFilters && (
             <button
@@ -128,35 +114,13 @@ export function FilterSidebar({
             </button>
           )}
 
-          {/* Style Filter */}
-          {filterOptions.styles.length > 0 && (
-            <FilterSection title="Style">
+          {/* Type Filter */}
+          {filterOptions.types.length > 0 && (
+            <FilterSection title="Type">
               <CheckboxGroup
-                options={filterOptions.styles}
-                selected={filters.styles}
-                onToggle={value => onToggleFilter('styles', value)}
-              />
-            </FilterSection>
-          )}
-
-          {/* Materials Filter */}
-          {filterOptions.materials.length > 0 && (
-            <FilterSection title="Materials">
-              <CheckboxGroup
-                options={filterOptions.materials}
-                selected={filters.materials}
-                onToggle={value => onToggleFilter('materials', value)}
-              />
-            </FilterSection>
-          )}
-
-          {/* Colors Filter */}
-          {filterOptions.colors.length > 0 && (
-            <FilterSection title="Colors">
-              <CheckboxGroup
-                options={filterOptions.colors}
-                selected={filters.colors}
-                onToggle={value => onToggleFilter('colors', value)}
+                options={filterOptions.types}
+                selected={filters.types}
+                onToggle={value => onToggleFilter('types', value)}
               />
             </FilterSection>
           )}
@@ -176,6 +140,50 @@ export function FilterSidebar({
                   </option>
                 ))}
               </select>
+            </FilterSection>
+          )}
+
+          {/* Sole Type Filter */}
+          {filterOptions.soleTypes.length > 0 && (
+            <FilterSection title="Sole Type">
+              <CheckboxGroup
+                options={filterOptions.soleTypes}
+                selected={filters.soleTypes}
+                onToggle={value => onToggleFilter('soleTypes', value)}
+              />
+            </FilterSection>
+          )}
+
+          {/* Material Filter */}
+          {filterOptions.materials.length > 0 && (
+            <FilterSection title="Material">
+              <CheckboxGroup
+                options={filterOptions.materials}
+                selected={filters.materials}
+                onToggle={value => onToggleFilter('materials', value)}
+              />
+            </FilterSection>
+          )}
+
+          {/* Colour Filter */}
+          {filterOptions.colors.length > 0 && (
+            <FilterSection title="Colour">
+              <CheckboxGroup
+                options={filterOptions.colors}
+                selected={filters.colors}
+                onToggle={value => onToggleFilter('colors', value)}
+              />
+            </FilterSection>
+          )}
+
+          {/* Style Filter */}
+          {filterOptions.styles.length > 0 && (
+            <FilterSection title="Style">
+              <CheckboxGroup
+                options={filterOptions.styles}
+                selected={filters.styles}
+                onToggle={value => onToggleFilter('styles', value)}
+              />
             </FilterSection>
           )}
         </div>

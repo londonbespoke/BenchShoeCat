@@ -68,11 +68,13 @@ function TagInput({ label, tags, onChange }) {
 }
 
 export function EditShoeModal({ shoe, onClose, onSaved }) {
-  const [style, setStyle] = useState([])
+  const [type, setType] = useState([])
+  const [lastShape, setLastShape] = useState('')
+  const [soleType, setSoleType] = useState([])
   const [materials, setMaterials] = useState([])
   const [colors, setColors] = useState([])
+  const [style, setStyle] = useState([])
   const [keywords, setKeywords] = useState([])
-  const [lastShape, setLastShape] = useState('')
   const [caption, setCaption] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
@@ -80,11 +82,13 @@ export function EditShoeModal({ shoe, onClose, onSaved }) {
   // Initialize form with shoe data
   useEffect(() => {
     if (shoe) {
-      setStyle(shoe.style || [])
+      setType(shoe.type || [])
+      setLastShape(shoe.last_shape || '')
+      setSoleType(shoe.sole_type || [])
       setMaterials(shoe.materials || [])
       setColors(shoe.colors || [])
+      setStyle(shoe.style || [])
       setKeywords(shoe.keywords || [])
-      setLastShape(shoe.last_shape || '')
       setCaption(shoe.caption || '')
     }
   }, [shoe])
@@ -95,11 +99,13 @@ export function EditShoeModal({ shoe, onClose, onSaved }) {
 
     try {
       const updatedShoe = await updateShoe(shoe.id, {
-        style: style.length > 0 ? style : null,
+        type: type.length > 0 ? type : null,
+        last_shape: lastShape.trim() || null,
+        sole_type: soleType.length > 0 ? soleType : null,
         materials: materials.length > 0 ? materials : null,
         colors: colors.length > 0 ? colors : null,
+        style: style.length > 0 ? style : null,
         keywords: keywords.length > 0 ? keywords : null,
-        last_shape: lastShape.trim() || null,
         caption: caption.trim() || null
       })
 
@@ -142,27 +148,9 @@ export function EditShoeModal({ shoe, onClose, onSaved }) {
           )}
 
           <TagInput
-            label="Style"
-            tags={style}
-            onChange={setStyle}
-          />
-
-          <TagInput
-            label="Materials"
-            tags={materials}
-            onChange={setMaterials}
-          />
-
-          <TagInput
-            label="Colors"
-            tags={colors}
-            onChange={setColors}
-          />
-
-          <TagInput
-            label="Keywords"
-            tags={keywords}
-            onChange={setKeywords}
+            label="Type"
+            tags={type}
+            onChange={setType}
           />
 
           <div>
@@ -177,6 +165,36 @@ export function EditShoeModal({ shoe, onClose, onSaved }) {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-gray-900 focus:border-transparent"
             />
           </div>
+
+          <TagInput
+            label="Sole Type"
+            tags={soleType}
+            onChange={setSoleType}
+          />
+
+          <TagInput
+            label="Material"
+            tags={materials}
+            onChange={setMaterials}
+          />
+
+          <TagInput
+            label="Colour"
+            tags={colors}
+            onChange={setColors}
+          />
+
+          <TagInput
+            label="Style"
+            tags={style}
+            onChange={setStyle}
+          />
+
+          <TagInput
+            label="Keywords"
+            tags={keywords}
+            onChange={setKeywords}
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
