@@ -52,17 +52,19 @@ export function ImageCarousel({ images, coverImage, onImageClick }) {
           {/* Navigation arrows */}
           <button
             onClick={goToPrevious}
-            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-white/90 hover:bg-white rounded-full shadow-lg transition-colors"
+            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full shadow-lg transition-colors"
+            style={{ backgroundColor: '#14a3c7' }}
             aria-label="Previous image"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5 text-white" />
           </button>
           <button
             onClick={goToNext}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-white/90 hover:bg-white rounded-full shadow-lg transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full shadow-lg transition-colors"
+            style={{ backgroundColor: '#14a3c7' }}
             aria-label="Next image"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-5 h-5 text-white" />
           </button>
 
           {/* Dots indicator */}

@@ -8,7 +8,16 @@
       "Bash(npm ls:*)",
       "Bash(npm run build:*)",
       "Bash(timeout:*)",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Bash(git config:*)",
+      "Bash(git commit:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "WebFetch(domain:benchshoecat.netlify.app)",
+      "WebFetch(domain:github.com)",
+      "Bash(npx vite --force)",
+      "Bash(git add:*)"
     ]
   }
 }
