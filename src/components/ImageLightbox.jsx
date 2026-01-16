@@ -87,20 +87,22 @@ export function ImageLightbox({ images, initialIndex = 0, onClose }) {
               e.stopPropagation()
               goToPrevious()
             }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+            className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-lg transition-colors"
+            style={{ backgroundColor: '#14a3c7' }}
             aria-label="Previous image"
           >
-            <ChevronLeft className="w-10 h-10" />
+            <ChevronLeft className="w-10 h-10 text-white" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation()
               goToNext()
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-lg transition-colors"
+            style={{ backgroundColor: '#14a3c7' }}
             aria-label="Next image"
           >
-            <ChevronRight className="w-10 h-10" />
+            <ChevronRight className="w-10 h-10 text-white" />
           </button>
         </>
       )}
