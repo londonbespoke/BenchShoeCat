@@ -1,9 +1,14 @@
+import { useState } from 'react'
 import { Upload, Menu, X, Lock, LogOut, FileJson } from 'lucide-react'
 import { useAdmin } from '../contexts/AdminContext'
+import { ChangelogModal } from './ChangelogModal'
 
 export function Header({ onUploadClick, onMenuClick, isMenuOpen, onAdminClick, onBulkImportClick }) {
   const { isAdmin, logout } = useAdmin()
+  const [showChangelog, setShowChangelog] = useState(false)
+
   return (
+    <>
     <header className="bg-gray-900 text-white shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
@@ -28,9 +33,12 @@ export function Header({ onUploadClick, onMenuClick, isMenuOpen, onAdminClick, o
                   <h1 className="text-lg font-semibold tracking-tight">
                     LBC Shoe Catalog
                   </h1>
-                  <span className="px-1.5 py-0.5 bg-gray-700 text-gray-300 text-xs rounded">
+                  <button
+                    onClick={() => setShowChangelog(true)}
+                    className="px-1.5 py-0.5 bg-gray-700 text-gray-300 text-xs rounded hover:bg-gray-600 transition-colors cursor-pointer"
+                  >
                     v{__APP_VERSION__}
-                  </span>
+                  </button>
                 </div>
                 <p className="text-xs text-gray-400 hidden sm:block">
                   The London Bespoke Club
@@ -79,5 +87,11 @@ export function Header({ onUploadClick, onMenuClick, isMenuOpen, onAdminClick, o
         </div>
       </div>
     </header>
+
+    <ChangelogModal
+      isOpen={showChangelog}
+      onClose={() => setShowChangelog(false)}
+    />
+    </>
   )
 }
